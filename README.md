@@ -1,16 +1,12 @@
 # Seedream Skill
 
-基于火山引擎方舟 **Doubao Seedream 5.5** 的图片生成与编辑技能，提供命令行和 Agent 技能两种使用方式。默认模型为 `doubao-seedream-5-5-261028`。
+基于火山引擎方舟 **Doubao Seedream 5.5** 的图片生成与编辑技能。默认模型为 `doubao-seedream-5-5-261028`。
 
-## 整体功能
+## 图片生成
 
-- **文生图** 按提示词生成海报、商品图、插画等图片。可选 1K、1.5K、2K，或指定像素尺寸，例如 16:9 的 `3840x2160`。
-- **图生图与多图融合** 用一张参考图改风格、改材质或替换元素，也可传入最多 10 张参考图合成一张图片。
-- **原生透明 PNG** 直接生成带 Alpha 通道的贴纸、图标和素材。
-- **交互编辑** 用点、框或手绘标记定位局部区域，按文字要求修改。
-- **图层拆分与 OCR** 将单张图拆为底图和独立图层，保留图层坐标，并可识别文字图层的内容、位置和样式。
+可以按文字提示生成商品图、海报、插画和封面，也可以从参考图生成新图。提示词用来明确主体、构图、材质、光影和画面中的文字。
 
-## 快速开始
+### 准备环境
 
 需要 Python 3.10 或更新版本，以及开通了对应模型的火山方舟 API Key。脚本使用 Python 标准库。
 
@@ -28,15 +24,38 @@ export ARK_API_KEY
 printf '\n'
 ```
 
-从一条文生图命令开始。需要透明背景时，加入 `--background transparent` 并使用 PNG 格式。
+也可通过 `config --api-key` 将 Key 保存到本机配置目录。
+
+### 文生图
+
+用 `--prompt` 描述想要的画面。`--output` 指定本地保存路径。
 
 ```bash
 python3 scripts/seedream.py generate \
-  --prompt '清晨山谷中，一座被薄雾围绕的木屋，摄影风格' \
-  --size 2K --format png --output cabin.png
+  --prompt '深蓝色摄影棚里悬浮的银白跑鞋，半透明蓝紫气垫，写实产品摄影' \
+  --size 1536x1024 --format jpeg --output sneaker.jpg
 ```
 
-也可通过 `config --api-key` 将 Key 保存到本机配置目录。
+![Seedream 5.5 文生图示例：深蓝色摄影棚中悬浮的银白跑鞋](assets/studio-home/image-edit.jpg)
+
+### 图生图与多图融合
+
+传入一张 `--image` 时，可以保留参考图主体并调整风格、材质或场景。重复传入 `--image` 可以融合多张参考图，上限为 10 张。提示词里用「图1」「图2」明确各图的用途。
+
+```bash
+python3 scripts/seedream.py generate --image product.jpg --image background.jpg \
+  --prompt '保留图1的产品形状和标签，放到图2的场景中，统一光影和透视' \
+  --size 2K --format png --output product-scene.png
+```
+
+### 透明 PNG 和输出尺寸
+
+使用 `--background transparent` 直接生成带 Alpha 通道的图标、贴纸或商品素材。5.5 支持 `1K`、`1.5K`、`2K` 档位，也可用 `--size` 指定像素，例如 16:9 的 `3840x2160`。
+
+```bash
+python3 scripts/seedream.py generate --prompt '一枚银蓝色纸飞机图标，边缘清晰' \
+  --size 1K --background transparent --format png --output icon.png
+```
 
 ## 交互编辑
 
