@@ -1,0 +1,4 @@
+interface:
+  display_name: "Seedream 图片生成"
+  short_description: "用 Seedream 5.5 生图、局部编辑、输出透明 PNG 或拆分图层"
+  default_prompt: "用 Seedream 5.5 根据提示词生成一张图片"

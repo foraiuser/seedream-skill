@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Seedream Studio · 图片编辑</title>
+  <link rel="stylesheet" href="/studio/editor-assets/styles.css">
+  <script type="module" src="/studio/editor-assets/editor.js"></script>
+</head>
+<body>
+  <div class="studio">
+    <header class="topbar">
+      <div class="heading">
+        <a class="home-link" href="/" aria-label="工作台首页"><span class="studio-mark" aria-hidden="true"></span><span>工作台</span></a>
+        <span class="nav-separator" aria-hidden="true">/</span>
+        <h1>图片编辑</h1>
+      </div>
+      <a class="button secondary" href="/studio/layers">图层编辑器 <span aria-hidden="true">→</span></a>
+    </header>
+    <main class="workspace">
+      <section class="canvas-pane" aria-label="编辑画布">
+        <div class="canvas-toolbar">
+          <div class="segmented" role="group" aria-label="图片版本">
+            <button id="original-view" type="button" aria-pressed="true">原图</button>
+            <button id="result-view" type="button" aria-pressed="false" disabled>结果图</button>
+          </div>
+          <div class="canvas-tools">
+            <div class="segmented" role="group" aria-label="标注工具">
+              <button data-tool="point" type="button" aria-pressed="false">点选</button>
+              <button data-tool="box" type="button" aria-pressed="true">框选</button>
+              <button data-tool="brush" type="button" aria-pressed="false" hidden>画笔</button>
+              <button data-tool="arrow" type="button" aria-pressed="false" hidden>箭头</button>
+            </div>
+            <button id="undo" class="quiet" type="button" title="撤销上一次标注">撤销</button>
+            <button id="clear" class="quiet" type="button">清空</button>
+          </div>
+          <button id="download" class="secondary" type="button" disabled>下载结果</button>
+        </div>
+        <div id="viewport" class="viewport">
+          <div id="frame" class="image-frame" hidden>
+            <img id="active-image" alt="当前参考图" draggable="false">
+            <canvas id="overlay" aria-label="图片标注画布"></canvas>
+          </div>
+          <p id="empty" class="empty">上传或拖入图片开始编辑</p>
+          <div id="canvas-status" class="canvas-status" role="status" hidden>
+            <span class="spinner" aria-hidden="true"></span><span id="busy-message"></span>
+          </div>
+        </div>
+        <footer class="canvas-footer">
+          <span id="image-info"></span>
+          <div class="zoom-controls" role="group" aria-label="画布缩放">
+            <button id="zoom-out" class="quiet" type="button" aria-label="缩小画布">−</button>
+            <button id="zoom-fit" class="quiet" type="button" title="适应画布">适应画布</button>
+            <button id="zoom-in" class="quiet" type="button" aria-label="放大画布">+</button>
+          </div>
+          <span id="mark-count"></span>
+        </footer>
+      </section>
+      <aside class="inspector" aria-label="编辑设置">
+        <div class="inspector-content">
+          <section class="panel-section">
+            <h2>参考图</h2>
+            <label class="upload">
+              <span class="upload-icon" aria-hidden="true">+</span>
+              <span class="upload-label"><strong id="file-name">上传图片</strong><small>点选或拖入 PNG、JPEG、WebP、GIF</small></span>
+              <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            </label>
+          </section>
+          <section class="panel-section">
+            <h2>标注方式</h2>
+            <div class="segmented mode-tabs" role="group" aria-label="标注方式">
+              <button data-mode="coordinate" type="button" aria-pressed="true">坐标定位</button>
+              <button data-mode="paint" type="button" aria-pressed="false">任意标记</button>
+            </div>
+            <p id="mode-hint" class="hint"></p>
+            <div id="ink-options" class="ink-options" hidden>
+              <label class="field"><span>颜色</span><input id="ink-color" type="color" value="#b39cff"></label>
+              <label class="field"><span>线宽</span><input id="ink-width" type="range" min="2" max="40" value="8"></label>
+            </div>
+            <details id="mark-details" class="mark-details" hidden>
+              <summary>标注详情</summary>
+              <pre id="mark-list"></pre>
+            </details>
+          </section>
+          <section class="panel-section">
+            <label class="field instruction">
+              <span>编辑要求</span>
+              <textarea id="prompt" rows="4" placeholder="描述选中的元素要怎么改"></textarea>
+            </label>
+          </section>
+          <section class="panel-section output-settings">
+            <h2>生成设置</h2>
+            <div class="field-grid">
+              <label class="field"><span>模型</span><select id="model"><option value="5.5">Seedream 5.5</option><option value="5.0">Seedream 5.0 Pro</option></select></label>
+              <label class="field"><span>尺寸</span><select id="size"><option>2K</option><option>1.5K</option><option>1K</option><option id="uhd">3840x2160</option></select></label>
+              <label class="field"><span>格式</span><select id="format"><option value="png">PNG</option><option value="jpeg">JPEG</option></select></label>
+              <label class="field"><span>背景</span><select id="background"><option value="">模型默认</option><option value="opaque">不透明</option><option value="transparent">透明</option></select></label>
+            </div>
+            <label class="checkbox"><input id="watermark" type="checkbox">添加水印</label>
+            <details class="debug">
+              <summary>请求调试</summary>
+              <label class="checkbox"><input id="debug" type="checkbox">显示请求和响应</label>
+              <pre id="debug-output" hidden></pre>
+            </details>
+          </section>
+        </div>
+        <footer class="action-panel">
+          <p id="status" class="status" role="status"></p>
+          <button id="generate" class="primary" type="button" disabled>生成编辑结果 <span aria-hidden="true">→</span></button>
+        </footer>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>
